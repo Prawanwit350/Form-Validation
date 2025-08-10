@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <title>ฟอร์มจองตั๋วกิจกรรม</title>
+</head>
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+
+  <form id="bookingForm" class="bg-white p-6 rounded shadow-md space-y-4 w-96">
+    <h2 class="text-xl font-bold text-center">จองตั๋วกิจกรรม</h2>
+
+    <div>
+      <label for="fullname" class="block font-semibold">ชื่อ-นามสกุล:</label>
+      <input type="text" id="fullname" class="w-full border border-gray-300 p-2 rounded focus:ring-2 focus:ring-blue-500">
+      <span id="errorName" class="text-red-600 text-sm"></span>
+    </div>
+
+    <div>
+      <label for="phone" class="block font-semibold">เบอร์โทรศัพท์:</label>
+      <input type="text" id="phone" class="w-full border border-gray-300 p-2 rounded focus:ring-2 focus:ring-blue-500">
+      <span id="errorPhone" class="text-red-600 text-sm"></span>
+    </div>
+
+    <div>
+      <label for="ticketType" class="block font-semibold">ประเภทตั๋ว:</label>
+      <select id="ticketType" class="w-full border border-gray-300 p-2 rounded focus:ring-2 focus:ring-blue-500">
+        <option value="">-- เลือกประเภทตั๋ว --</option>
+        <option value="ปกติ">ปกติ</option>
+        <option value="VIP">VIP</option>
+        <option value="Premium">Premium</option>
+      </select>
+      <span id="errorType" class="text-red-600 text-sm"></span>
+    </div>
+
+    <div>
+      <label for="ticketCount" class="block font-semibold">จำนวนตั๋ว:</label>
+      <input type="number" id="ticketCount" class="w-full border border-gray-300 p-2 rounded focus:ring-2 focus:ring-blue-500">
+      <span id="errorCount" class="text-red-600 text-sm"></span>
+    </div>
+
+    <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">
+      จองตั๋ว
+    </button>
+  </form>
+
+  <div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+    <div class="bg-white rounded-lg shadow-lg p-6 w-80 text-center">
+      <h2 class="text-xl font-bold mb-4">จองตั๋วสำเร็จ</h2>
+      <p id="modalMessage" class="mb-6"></p>
+      <button id="closeModal" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">ปิด</button>
+    </div>
+  </div>
+
+<script>
+const form = document.getElementById("bookingForm");
+const fullname = document.getElementById("fullname");
+const phone = document.getElementById("phone");
+const ticketType = document.getElementById("ticketType");
+const ticketCount = document.getElementById("ticketCount");
+
+const errorName = document.getElementById("errorName");
+const errorPhone = document.getElementById("errorPhone");
+const errorType = document.getElementById("errorType");
+const errorCount = document.getElementById("errorCount");
+
+const modal = document.getElementById("modal");
+const modalMessage = document.getElementById("modalMessage");
+const closeModal = document.getElementById("closeModal");
+
+form.addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  errorName.textContent = "";
+  errorPhone.textContent = "";
+  errorType.textContent = "";
+  errorCount.textContent = "";
+
+  let isValid = true;
+
+  if (fullname.value.trim().split(" ").length < 2) {
+    errorName.textContent = "กรุณากรอกชื่อ-นามสกุลให้ครบถ้วน";
+    isValid = false;
+  }
+
+  const phonePattern = /^0\d{9}$/;
+  if (!phonePattern.test(phone.value.trim())) {
+    errorPhone.textContent = "กรุณากรอกเบอร์โทรศัพท์ให้ถูกต้อง (10 หลัก)";
+    isValid = false;
+  }
+
+  if (ticketType.value === "") {
+    errorType.textContent = "กรุณาเลือกประเภทตั๋ว";
+    isValid = false;
+  }
+
+  const count = Number(ticketCount.value);
+  if (isNaN(count) || count < 1 || count > 5) {
+    errorCount.textContent = "จำนวนตั๋วต้องอยู่ระหว่าง 1 ถึง 5";
+    isValid = false;
+  }
+
+  if ((ticketType.value === "VIP" || ticketType.value === "Premium") && count > 2) {
+    errorCount.textContent = "VIP/Premium ซื้อตั๋วได้ไม่เกิน 2 ใบ";
+    isValid = false;
+  }
+
+  if (isValid) {
+    modalMessage.textContent = `จองตั๋วสำเร็จ จำนวน: ${count} ประเภท: ${ticketType.value}`;
+    modal.classList.remove("hidden");
+  }
+});
+
+closeModal.addEventListener("click", function() {
+  modal.classList.add("hidden");
+});
+
+modal.addEventListener("click", function(e) {
+  if (e.target === modal) {
+    modal.classList.add("hidden");
+  }
+});
+</script>
+
+</body>
+</html>
